@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title>秋怡真漂亮</title>
+
+	    <!-- jQuery -->
+	    <!-- 通过 CDN 引入 jQuery，用于发送 Ajax 请求 -->
+	    <script src="https://unpkg.com/jquery@3.7.1/dist/jquery.min.js"></script>
+	
+	    <!-- ECharts（换成 jsDelivr CDN） -->
+	    <!-- 通过 CDN 引入 ECharts 图表库，用于数据可视化展示 -->
+	    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+	</head>
+	<body>
+		<!-- ECharts 图表容器，必须设置宽高，否则图表无法显示 -->
+		<div id="main" style="width: 100%;height:600px;"></div>
+
+		<script type="text/javascript">
+			// 发送 Ajax 请求，从后端接口获取折线图所需的数据
+			$.ajax({
+				url: "http://localhost:8181/line",
+				type: "GET", // 请求类型
+				dataType: "json", // 后端返回数据类型（JSON）
+				success: function(resp){
+					// 请求成功后，resp 为后端返回的数据对象
+					// 通过 div 的 main 容器初始化 ECharts 实例
+					var myChart = echarts.init(document.getElementById('main'));
+							
+					// 指定图表的配置项和数据
+					var option = {
+						  xAxis: {
+							type: 'category',
+							data: resp.names // x 轴数据（一般为分类名称，如日期、姓名等）
+						  }, // x轴
+						  yAxis: {
+							type: 'value'
+						  }, // y轴
+						  series: [
+							{
+							  data: resp.scores, // 折线图的具体数值数据
+							  type: 'line' // 指定图表类型为折线图
+							}
+						  ]
+						};
+
+					// 使用刚指定的配置项和数据显示图表。
+					myChart.setOption(option);
+				}
+			});
+		</script>
+	</body>
+</html>

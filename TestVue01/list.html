@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>秋怡真漂亮</title>
+    <!-- 注册Element UI的CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+</head>
+<body>
+    <div id="app">
+        <el-table
+            :data="tableData"
+            stripe
+            style="width: 100%">
+            <el-table-column
+              prop="id"
+              label="编号"
+              width="180">
+            </el-table-column>
+            <el-table-column
+              prop="title"
+              label="标题"
+              width="180">
+            </el-table-column>
+            <el-table-column
+              prop="content"
+              label="内容"
+              width="280">
+            </el-table-column>
+            <el-table-column
+              prop="createTime"
+              label="时间"
+              width="180">
+            </el-table-column>
+            <el-table-column
+              prop="openerName"
+              label="操作员">
+            </el-table-column>
+            <el-table-column label="操作">
+              <template slot-scope="scope">
+                <el-button type="primary" icon="el-icon-plus"
+                  @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
+                <el-button
+                  type="danger"
+                  icon="el-icon-folder-delete"
+                  @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+        </el-table>
+
+        <!-- 分页代码 -->
+        <el-pagination style="margin-top: 20px; float: right;"
+                       background
+                       layout="prev, pager, next"
+                       :page-size="pageSize"
+                       :total="total"
+                       :current-page.sync="currentPage"
+                       @current-change="page">
+        </el-pagination>
+    </div>
+</body>
+
+<!-- 绑定Vue的JS -->
+<script src="https://unpkg.com/vue@2.6.10/dist/vue.js"></script>
+<!-- Axios（一定要有！） -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<!-- 注册Element UI的JS -->
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+
+<script>
+Vue.use(ELEMENT)
+//在Vue中注册了才能使用Element UI标签
+new Vue({
+    el:'#app',
+    data(){
+        return{
+            tableData: [],   // ✅ 必须是数组
+            pageSize: 2,
+            total: 10,        // ✅ 建议用数字
+            currentPage: 1,
+            // 动态获取当前是第几页
+        }
+    },
+    methods:{
+        page(page){
+            let _this = this
+            _this.currentPage = page
+            // Axios请求后端分页接口
+            axios.get('http://localhost:8181/news/list/' + this.currentPage + '/' + this.pageSize)
+                .then(function (resp) {
+                    _this.tableData = resp.data.records  // 如果后端返回数组
+                    _this.total = resp.data.length // 如果后端没有 total，则暂时用数组长度
+                })
+                .catch(function (error) {
+                    console.error("请求失败：", error)
+                });
+        },
+        handleEdit(index, row) {
+            console.log("编辑：", index, row);
+        },
+        handleDelete(index, row) {
+            console.log("删除：", index, row);
+        }
+    },
+    created() {
+        let _this = this //方便在axios的回调函数里面使用vue对象的tableData
+        axios.get('http://localhost:8181/news/list/' + this.currentPage + '/' + this.pageSize)
+            .then(function (resp) {
+                _this.tableData = resp.data.records 
+                _this.total = resp.data.length
+            })
+            .catch(function (error) {
+                console.error("请求失败：", error)
+            });
+    }
+})
+</script>
+</html>

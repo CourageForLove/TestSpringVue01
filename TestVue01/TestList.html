@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>秋怡真漂亮</title>
+    <!-- 注册Element UI的CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+</head>
+<body>
+    <div id="app">
+        <el-table
+            :data="tableData"
+            stripe
+            style="width: 100%">
+            <el-table-column prop="id" label="编号" width="180"></el-table-column>
+            <el-table-column prop="title" label="标题" width="180"></el-table-column>
+            <el-table-column prop="content" label="内容" width="280"></el-table-column>
+            <el-table-column prop="createTime" label="时间" width="180"></el-table-column>
+            <el-table-column prop="openerName" label="操作员"></el-table-column>
+            <el-table-column label="操作">
+              <template slot-scope="scope">
+                <el-button type="primary" icon="el-icon-edit"
+                  @click="handleEdit(scope.$index, scope.row)">编辑</el-button>
+                <el-button
+                  type="danger"
+                  icon="el-icon-folder-delete"
+                  @click="handleDelete(scope.$index, scope.row)">删除</el-button>
+              </template>
+            </el-table-column>
+        </el-table>
+
+        <!-- 分页代码 -->
+        <el-pagination style="margin-top: 20px; float: right;"
+                       background
+                       layout="prev, pager, next"
+                       :page-size="pageSize"
+                       :total="total"
+                       :current-page.sync="currentPage"
+                       @current-change="page">
+        </el-pagination>
+		<!-- 分页组件 -->
+		<!-- style：设置分页组件的样式，距离上方 20px，并且整体靠右显示 -->
+		<!-- background：开启分页按钮的背景样式，使分页按钮更加明显 -->
+		<!-- layout：分页组件的布局方式 -->
+		  <el-link type="primary" href="add.html">添加数据</el-link>
+    </div>
+</body>
+
+<!-- 绑定Vue的JS -->
+<script src="https://unpkg.com/vue@2.6.10/dist/vue.js"></script>
+<!-- Axios（一定要有！） -->
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<!-- 注册Element UI的JS -->
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+
+<script>
+Vue.use(ELEMENT)
+//在Vue中注册了才能使用Element UI标签
+new Vue({
+    el:'#app',
+    data(){
+        return{
+            tableData: [],   
+            // ✅ tableData 是 Vue 的一个响应式数据（reactive data），也就是 用来存放表格显示的数据源的数组。
+            pageSize: 2,     // 每页显示数量
+            total: 0,        // ✅ 总条数，后端返回
+            currentPage: 1,  // 当前页码
+        }
+    },
+    methods:{
+        // 分页方法
+        page(page){
+            this.currentPage = page
+
+            axios.get('http://localhost:8181/news/list/' + this.currentPage + '/' + this.pageSize)
+                .then(resp => {
+                    this.tableData = resp.data.list      
+                    this.total = resp.data.total         
+                })
+                .catch(error => {
+                    console.error("请求失败：", error)
+                })
+        },
+
+        handleEdit(index, row) {//编辑信息
+            localStorage.setItem("id", row.id);
+            location.href='edit.html'
+        },
+
+        handleDelete(index, row) {//删除信息
+            this.$confirm('此操作将永久删除该数据, 是否继续?', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(() => {
+
+                axios.delete('http://localhost:8181/news/delete/' + row.id)
+                    .then(resp => {
+                        if(resp.data === 'success'){
+                            this.$alert('删除成功', '公告', {
+                                confirmButtonText: '确定',
+                                callback: action => {
+                                    // 删除成功后重新加载当前页数据
+                                    this.page(this.currentPage)
+                                }
+                            });
+                        }
+                    })
+
+            }).catch(() => {
+                this.$message({
+                    type: 'info',
+                    message: '已取消删除'
+                });          
+            });
+        }
+    },
+
+	//created() 是 Vue 实例创建完成后，页面刚加载时自动执行的方法。
+    created() {
+        axios.get('http://localhost:8181/news/list/' + this.currentPage + '/' + this.pageSize)
+            .then(resp => {
+                this.tableData = resp.data.list
+                this.total = resp.data.total
+            })
+            .catch(error => {
+                console.error("请求失败：", error)
+            });
+    }
+})
+</script>
+</html>

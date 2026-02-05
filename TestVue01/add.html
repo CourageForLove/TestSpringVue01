@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>秋怡真漂亮</title>
+    <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+</head>
+<body>
+<div id="app">
+    <div style="width: 600px;">
+        <el-form ref="form" :model="form" label-width="80px">
+            <el-form-item label="公告标题">
+                <el-input v-model="form.title"></el-input>
+            </el-form-item>
+            <el-form-item label="公告内容">
+                <el-input v-model="form.content"></el-input>
+            </el-form-item>
+            <el-form-item label="操作人员">
+                <el-input v-model="form.openerName"></el-input>
+            </el-form-item>
+            <el-form-item>
+                <el-button type="primary" @click="onSubmit">立即创建</el-button>
+                <el-button>取消</el-button>
+            </el-form-item>
+        </el-form>
+    </div>
+</div>
+
+<script src="https://unpkg.com/vue@2.6.10/dist/vue.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+
+<script>
+Vue.use(ELEMENT)
+
+new Vue({
+    el:'#app',
+    data(){
+        return{
+            tableData: [],    // 表格数据源
+            pageSize: 2,      // 每页显示数量
+            total: 0,         // 总条数
+            currentPage: 1,   // 当前页码
+            form: {           // 表单数据
+                title: '',
+                content: '',
+                openerName: ''
+            }
+        }
+    },
+    methods:{
+        // 分页请求方法
+        page(page){
+            this.currentPage = page
+            axios.get('http://localhost:8181/news/list/' + this.currentPage + '/' + this.pageSize)
+                .then(resp => {
+                    this.tableData = resp.data.list   // 后端返回当前页数据
+                    this.total = resp.data.total      // 后端返回总条数
+                })
+                .catch(error => {
+                    console.error("请求失败：", error)
+                })
+        },
+        // 提交表单
+        onSubmit(){
+            let _this = this
+            axios.post('http://localhost:8181/news/add', this.form)
+                .then(function(resp){
+                    if(resp.data === 'success'){
+                        _this.$alert('添加成功', '公告', {
+                            confirmButtonText: '确定',
+                            callback: action => {
+                                location.href = 'TestList.html' // 修正写法
+                            }
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error("提交失败：", error)
+                })
+        },
+        handleEdit(index, row) {
+            console.log("编辑：", index, row);
+        },
+        handleDelete(index, row) {
+            console.log("删除：", index, row);
+        }
+    },
+    // 页面加载完成后自动请求第一页数据
+    created() {
+        this.page(this.currentPage)
+    }
+})
+</script>
+</body>
+</html>

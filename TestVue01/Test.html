@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>秋怡真漂亮</title>
+  <!-- 注册Element UI的CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/element-ui/lib/theme-chalk/index.css">
+</head>
+<body>
+  <div id="app">
+    {{title}}<br>
+    <!-- 展示变量的写法 -->
+    <input v-model="title"/>
+    <!-- button是按钮,click代表着点击事件,触发什么样的函数 -->
+    <button @click="test">{{name}}</button>
+
+    <!-- 修复了图标名，原 el-icon-eleme 不存在 -->
+    <el-button type="primary" icon="el-icon-star-on" @click="TestRadioChoice" size="small" round>主要按钮</el-button>
+
+    <el-radio v-model="radio" label="1">备选项</el-radio>
+    <el-radio v-model="radio" label="2">备选项</el-radio>
+
+    <div>
+      <!-- 有v-model的样式都要 -->
+      <el-checkbox-group v-model="checkList">
+        <el-checkbox label="复选框 A"></el-checkbox>
+        <el-checkbox label="复选框 B"></el-checkbox>
+        <el-checkbox label="复选框 C"></el-checkbox>
+        <el-checkbox label="禁用" disabled></el-checkbox>
+        <el-checkbox label="选中且禁用" disabled></el-checkbox>
+      </el-checkbox-group>
+    </div>
+
+    <div style="width: 300px;">
+      <el-input v-model="input" placeholder="请输入内容"></el-input><br />
+      <button @click="TestInput">输入框测试</button>
+    </div>
+
+    <div>
+      <el-input-number v-model="num" @change="handleChange" :min="1" :max="10"></el-input-number>
+    </div>
+
+    <div>
+      <el-select v-model="value" placeholder="请选择">
+        <el-option
+          v-for="item in options"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value">
+        </el-option>
+      </el-select><br />
+      <button @click="TestTime">时间测试</button>
+    </div>
+
+    <!-- switch开关测试 -->
+    <div>
+      <el-switch
+        v-model="TestSwitch"
+        active-color="#13ce66"
+        inactive-color="#ff4949">
+      </el-switch>
+    </div>
+
+    <!-- 滑块测试 -->
+    <div class="block">
+      <span class="demonstration">默认</span>
+      <el-slider v-model="value1"></el-slider><br />
+      <button @click="TestBlock">滑块测试</button>
+    </div>
+
+    <!-- 时间选择器 -->
+    <div>
+      <el-time-select
+        v-model="TimeVlaue"
+        :picker-options="{
+          start: '08:30',
+          step: '00:15',
+          end: '18:30'
+        }"
+        placeholder="选择时间">
+      </el-time-select><br />
+      <button @click="TestTime">时间测试</button>
+    </div>
+
+    <!-- 日期选择器 -->
+    <div class="block">
+      <span class="demonstration"></span>
+      <el-date-picker
+        v-model="dataValue"
+        align="right"
+        type="date"
+        placeholder="选择日期"
+        :picker-options="pickerOptions">
+        <!-- 定义的对象，记得把定义的内容复制到data里面 -->
+      </el-date-picker><br />
+      <button @click="TestDate()">日期测试</button>
+    </div>
+
+    <!-- 表格table测试 -->
+    <div>
+      <!-- 属性可以创建带斑马纹的表格。它接受一个Boolean，默认为false，设置为true即为启用。 -->
+      <el-table
+        v-loading="loading"
+        :data="tableData"
+        stripe
+        style="width: 100%">
+        <el-table-column
+          prop="date"
+          label="日期"
+          width="180">
+        </el-table-column>
+        <el-table-column
+          prop="name"
+          label="姓名"
+          width="180">
+        </el-table-column>
+        <el-table-column
+          prop="address"
+          label="地址">
+        </el-table-column>
+        <el-table-column
+          fixed="right"
+          label="操作"
+          width="100">
+          <template slot-scope="scope">
+            <el-button @click="handleClick(scope.row)" type="text" size="small">查看</el-button>
+            <el-button type="text" size="small">编辑</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+<!-- 树状图的测试 -->
+	<div>
+		<el-tree :data="nodedata" :props="defaultProps" @node-click="handleNodeClick"></el-tree>
+	</div>
+<!-- 分页测试 -->
+	<div>
+		<el-pagination
+		  background
+		  layout="prev, pager, next"
+		  :total="1000">
+		  <!-- total是数据 -->
+		</el-pagination><br />
+	</div>
+	<!-- 标记测试 -->
+		<div>
+			<el-badge :value="12" class="item">
+			  <el-button size="small">评论</el-button>
+			</el-badge>
+			<el-badge :value="3" class="item">
+			  <el-button size="small">回复</el-button>
+			</el-badge>
+			<el-badge :value="1" class="item" type="primary">
+			  <el-button size="small">评论</el-button>
+			</el-badge>
+			<el-badge :value="2" class="item" type="warning">
+			  <el-button size="small">回复</el-button>
+			</el-badge>
+		</div>
+	<!--结果测试  -->
+	<div>
+		<el-row>
+		  <el-col :sm="12" :lg="6">
+		    <el-result icon="success" title="成功提示" subTitle="请根据提示进行操作">
+		      <template slot="extra">
+		        <el-button type="primary" size="medium">返回</el-button>
+		      </template>
+		    </el-result>
+		  </el-col>
+		  <el-col :sm="12" :lg="6">
+		    <el-result icon="warning" title="警告提示" subTitle="请根据提示进行操作">
+		      <template slot="extra">
+		        <el-button type="primary" size="medium">返回</el-button>
+		      </template>
+		    </el-result>
+		  </el-col>
+		  <el-col :sm="12" :lg="6">
+		    <el-result icon="error" title="错误提示" subTitle="请根据提示进行操作">
+		      <template slot="extra">
+		        <el-button type="primary" size="medium">返回</el-button>
+		      </template>
+		    </el-result>
+		  </el-col>
+		  <el-col :sm="12" :lg="6">
+		    <el-result icon="info" title="信息提示" subTitle="请根据提示进行操作">
+		      <template slot="extra">
+		        <el-button type="primary" size="medium">返回</el-button>
+		      </template>
+		    </el-result>
+		  </el-col>
+		</el-row>
+	</div>
+	<!-- 弹框测试 -->
+	<div>
+		 <el-button type="text" @click="open">点击打开 Message Box</el-button>
+	</div>
+  </div>
+</body>
+
+<!-- 绑定Vue的JS -->
+<script src="https://unpkg.com/vue@2.6.10/dist/vue.js"></script>
+<!-- 注册Element UI的JS -->
+<script src="https://unpkg.com/element-ui/lib/index.js"></script>
+
+<script>
+  Vue.use(ELEMENT)
+  //在Vue中注册了才能使用Element UI标签
+  new Vue({
+    el: '#app',//绑定div标签
+    //数据所在地
+    data() {
+      return {
+        title: '秋怡真漂亮',
+        name: '秋怡的Test方法',
+        radio: '',
+        checkList: [],
+        input: '',
+        num: 1,
+        options: [
+          { value: '选项1', label: '黄金糕' },
+          { value: '选项2', label: '双皮奶' },
+          { value: '选项3', label: '蚵仔煎' },
+          { value: '选项4', label: '龙须面' },
+          { value: '选项5', label: '北京烤鸭' }
+        ],
+        value: '',
+        TestSwitch: false,   // el-switch 推荐 Boolean
+        value1: 0,          // el-slider 推荐 Number
+        TimeVlaue: '',
+        dataValue: '',
+        loading: false,    // v-loading 需要定义
+
+        pickerOptions: {
+          disabledDate(time) {
+            return time.getTime() > Date.now();
+          },
+          shortcuts: [{
+            text: '今天',
+            onClick(picker) {
+              picker.$emit('pick', new Date());
+            }
+          }, {
+            text: '昨天',
+            onClick(picker) {
+              const date = new Date();
+              date.setTime(date.getTime() - 3600 * 1000 * 24);
+              picker.$emit('pick', date);
+            }
+          }, {
+            text: '一周前',
+            onClick(picker) {
+              const date = new Date();
+              date.setTime(date.getTime() - 3600 * 1000 * 24 * 7);
+              picker.$emit('pick', date);
+            }
+          }]
+        },
+
+        tableData: [{
+          date: '2016-05-02',
+          name: '吕嘉晓',
+          address: '上海市普陀区金沙江路 1518 弄'
+        }, {
+          date: '2016-05-04',
+          name: '张艺琦',
+          address: '上海市普陀区金沙江路 1517 弄'
+        }, {
+          date: '2016-05-01',
+          name: '颜秀英',
+          address: '上海市普陀区金沙江路 1519 弄'
+        }, {
+          date: '2016-05-03',
+          name: '李秋怡',
+          address: '上海市普陀区金沙江路 1516 弄'
+        }],
+		nodedata: [{
+		          label: '一级 1',
+		          children: [{
+		            label: '二级 1-1',
+		            children: [{
+		              label: '三级 1-1-1'
+		            }]
+		          }]
+		        }, {
+		          label: '一级 2',
+		          children: [{
+		            label: '二级 2-1',
+		            children: [{
+		              label: '三级 2-1-1'
+		            }]
+		          }, {
+		            label: '二级 2-2',
+		            children: [{
+		              label: '三级 2-2-1'
+		            }]
+		          }]
+		        }, {
+		          label: '一级 3',
+		          children: [{
+		            label: '二级 3-1',
+		            children: [{
+		              label: '三级 3-1-1'
+		            }]
+		          }, {
+		            label: '二级 3-2',
+		            children: [{
+		              label: '三级 3-2-1'
+		            }]
+		          }]
+		        }],
+		        defaultProps: {
+		          children: 'children',
+		          label: 'label'
+		        },
+		
+      }
+    },
+    //方法所在地
+    methods: {
+      test() {
+        this.title = 'Love秋怡'
+      },//方法之间用逗号隔开
+      TestRadioChoice() {
+        // 展示变量的值
+        alert(this.radio)
+      },
+      TestInput() {
+        alert(this.input)
+      },
+      handleChange(val) {
+        alert(val)
+      },
+      TestBlock() {
+        alert(this.value1)
+      },
+      TestTime() {
+        alert(this.TimeVlaue)
+      },
+      TestDate() {
+        alert(this.dataValue)
+      },
+      handleClick(row) {
+        console.log(row);
+      },
+	  handleNodeClick(data) {
+	    console.log(data);
+	  },
+      open() {
+        this.$alert('秋怡真漂亮', 'Love', {
+          confirmButtonText: '确定',
+          callback: action => {
+            this.$message({
+              type: 'info',
+              message: `action: ${ action }`
+            });
+          }
+        });
+      }
+    }
+  })
+</script>
+</html>
